@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Клавиш — тренажёр скорости печати</title>
-<meta name="description" content="Клавиш — бесплатный тренажёр скорости печати онлайн: WPM, CPM, точность, обычный и сложный режимы, авиа-словарь и график скорости.">
+<meta name="description" content="Клавиш — тренажёр слепой печати: проверка скорости и точности, 20 уроков и рекорды.">
 <meta name="robots" content="index, follow">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Клавиш — тренажёр скорости печати">
-<meta property="og:description" content="Проверь скорость набора текста, точность и свой уровень печати онлайн.">
-<!-- Сюда при необходимости вставьте тег подтверждения из Google Search Console -->
+<meta property="og:description" content="Проверьте WPM и точность, освойте слепую печать за 20 уроков.">
+<!-- Google Search Console: вставьте сюда <meta name="google-site-verification" content="ВАШ_КОД"> -->
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=JetBrains+Mono:wght@400;700&family=Golos+Text:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#10132a;--panel:#1a1f40;--key:#282f5c;--edge:#080a18;--ink:#eef0ff;--mute:#969ec8;--acc:#ffb454;--acc2:#7c8cff;--bad:#ff6b81;--line:color-mix(in srgb,var(--ink) 11%,transparent);--glow:0 0 22px color-mix(in srgb,var(--acc2) 60%,transparent);--mono:'JetBrains Mono',Consolas,monospace;--head:Unbounded,system-ui,sans-serif;color-scheme:dark}
@@ -108,6 +108,23 @@ dialog::backdrop{background:rgba(5,6,18,.65);backdrop-filter:blur(6px)}
 #close{justify-self:end}
 @media(max-width:760px){header{position:static}.hero{grid-template-columns:1fr}#modes{grid-template-columns:1fr 1fr}#words{font-size:19px}.k{height:32px;font-size:9px;margin:1px}#kb{padding:4px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}button:hover,.btn:hover,.k:hover{transform:none}}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:18px}
+.les{text-align:left;padding:14px;border-radius:14px}
+.les small{display:block;color:var(--mute)}
+.les.done{border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default;transform:none;box-shadow:none}
+#lessonHead{margin-bottom:18px}
+#words{font-size:var(--fs,24px)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px}
+#prefs{width:min(560px,94vw)}
+#prefs .seg{margin-bottom:4px}
+.colors{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.colors input{height:36px;padding:2px}
+[data-look=y2k] :is(button,.btn,.k,header,#box,.best){background-image:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,.06) 48%,transparent 52%,rgba(160,200,255,.2))}
+[data-look=y2k] h1{background:linear-gradient(180deg,#fff,#a9ccff 48%,#5c7fc0 54%,#e8f4ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-look=still] :is(header,#box,.best,.k){background-image:linear-gradient(160deg,rgba(220,240,255,.09),transparent 55%)}
+[data-look=matrix] body{font-family:var(--mono)}
+@media(max-width:760px){#words{font-size:calc(var(--fs,24px)*.8)}}
 </style>
 </head>
 <body>
@@ -117,8 +134,8 @@ dialog::backdrop{background:rgba(5,6,18,.65);backdrop-filter:blur(6px)}
     <img class="slot" src="assets/logo.png" alt="" hidden onload="this.hidden=false" onerror="this.remove()">
     <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="4" width="28" height="26" rx="6" fill="var(--edge)"/><rect x="5" y="4" width="22" height="21" rx="5" fill="var(--acc)"/><path d="M12 9v11m0-5 8-6m-6 5 6 6" stroke="var(--bg)" stroke-width="2.5" fill="none"/></svg>
     Клавиш</a>
-  <nav><a href="#home">Главная</a><a href="#trainer">Тренажёр</a><a href="#records">Рекорды</a><a href="#about">О проекте</a></nav>
-  <div class="seg" id="themes"></div>
+  <nav><a href="#home">Главная</a><a href="#trainer">Тренажёр</a><a href="#lessons">Уроки</a><a href="#records">Рекорды</a><a href="#about">О проекте</a></nav>
+  <button id="prefsBtn">⚙ Настройки</button>
   <button id="profile">Войти</button>
 </header>
 <main>
@@ -137,6 +154,7 @@ dialog::backdrop{background:rgba(5,6,18,.65);backdrop-filter:blur(6px)}
 </section>
 
 <section id="trainer" hidden>
+  <div class="row" id="lessonHead" hidden></div>
   <div id="modes" role="group" aria-label="Режим текста"></div>
   <div id="bar"></div>
   <div id="test">
@@ -151,6 +169,8 @@ dialog::backdrop{background:rgba(5,6,18,.65);backdrop-filter:blur(6px)}
   <div class="row" id="againRow" style="margin-top:16px"><button id="again">Заново</button><span style="color:var(--mute)">Tab или Esc</span></div>
   <div id="kb"></div>
 </section>
+
+<section id="lessons" hidden></section>
 
 <section id="records" hidden>
   <h2>Рекорды</h2>
@@ -175,6 +195,18 @@ dialog::backdrop{background:rgba(5,6,18,.65);backdrop-filter:blur(6px)}
   <div><h3>Руки</h3>Указательные пальцы на F и J (А и О). Запястья ровные и не лежат на краю стола, удар лёгкий.</div>
   <div><h3>Тренировка</h3>Сначала точность 96% и выше, потом скорость. Каждые 20 минут делайте паузу для глаз и кистей.</div>
 </footer>
+<dialog id="prefs" aria-label="Настройки"><div class="dlg">
+  <button id="prefsClose" aria-label="Закрыть">✕</button>
+  <div id="prefsBody"></div>
+  <h3>Своя тема</h3>
+  <label>Название<input id="tName" maxlength="24" placeholder="Моя тема"></label>
+  <div class="colors">
+    <label>Фон<input type="color" value="#101820"></label><label>Панели<input type="color" value="#1b2834"></label><label>Клавиши<input type="color" value="#2a3d4f"></label>
+    <label>Текст<input type="color" value="#e8f1f8"></label><label>Акцент<input type="color" value="#5fd0c5"></label><label>Ошибка<input type="color" value="#ff6b7a"></label>
+  </div>
+  <div class="row"><button class="pri" id="tSave">Сохранить тему</button><button id="tDel">Удалить выбранную</button></div>
+  <p class="err" id="tErr" role="alert"></p>
+</div></dialog>
 <dialog id="auth" aria-label="Вход и регистрация"><div class="dlg">
   <button id="close" aria-label="Закрыть">✕</button>
   <div class="seg"><button id="tabIn">Вход</button><button id="tabUp">Регистрация</button></div>
@@ -189,7 +221,7 @@ dialog::backdrop{background:rgba(5,6,18,.65);backdrop-filter:blur(6px)}
 const $=s=>document.querySelector(s), pick=a=>a[Math.random()*a.length|0];
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-const set={theme:'slate',lang:'ru',src:'words',mode:'time',time:30,count:50,diff:'normal',sound:'tactile',kb:true,...load('kf.set',{})};
+const set={theme:'slate',lang:'ru',src:'words',mode:'time',time:30,count:50,diff:'normal',sound:'tactile',font:24,custom:[],kb:true,...load('kf.set',{})};
 /* ========== AuthService: аккаунты и результаты ==========
    Сейчас это localStorage. Для Supabase / Firebase / REST API меняйте тела методов ниже.
    register и login уже async. records в приложении служит кэшем: при сервере загружайте его
@@ -203,6 +235,7 @@ const AuthService={
     if(window.crypto?.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
     let h=2166136261;for(const c of str)h=Math.imul(h^c.charCodeAt(0),16777619);return 'f'+(h>>>0);
   },
+  // БЭКЕНД: supabase.auth.signUp / createUserWithEmailAndPassword / POST /auth/register
   async register({nick,email,password}){
     email=email.toLowerCase();const users=this._users();
     if(users.some(u=>u.email===email))throw Error('Этот email уже зарегистрирован.');
@@ -211,14 +244,27 @@ const AuthService={
     users.push({id,nick,email,pass:await this._hash(id+password),created:Date.now(),color:'#ffb454',icon:'⌨'});
     this._write('kf.users',users);this._write('kf.session',id);return this.getCurrentUser();
   },
+  // БЭКЕНД: signInWithPassword / POST /auth/login
   async login(email,password){
     const u=this._users().find(u=>u.email===email.toLowerCase());
     if(!u||u.pass!==await this._hash(u.id+password))throw Error('Неверный email или пароль.');
     this._write('kf.session',u.id);return this.getCurrentUser();
   },
+  // БЭКЕНД: signOut()
   logout(){try{localStorage.removeItem('kf.session')}catch{}},
+  // БЭКЕНД: верните пользователя из закэшированной сессии
   getCurrentUser(){const id=load('kf.session',null),u=this._users().find(u=>u.id===id);if(!u)return null;const {pass,...safe}=u;return safe},
+  // БЭКЕНД: update profiles
   updateProfile(patch){const id=this.getCurrentUser()?.id;save('kf.users',this._users().map(u=>u.id===id?{...u,...patch}:u))},
+  // БЭКЕНД: select / insert / delete в таблице results по user_id
+  // БЭКЕНД: select из таблицы lesson_progress по user_id (сделайте async при подключении сервера)
+  getLessonProgress(){const u=this.getCurrentUser();return u?load('kf.les.'+u.id,{}):{}},
+  // БЭКЕНД: upsert (user_id, lesson_id, wpm, acc)
+  saveLessonProgress(id,res){
+    const u=this.getCurrentUser();if(!u)return;
+    const p=this.getLessonProgress(),old=p[id];
+    p[id]={wpm:Math.max(res.wpm,old?.wpm||0),acc:Math.max(res.acc,old?.acc||0)};save('kf.les.'+u.id,p);
+  },
   getResults(){return load(this._key(),[])},
   saveResult(result){const list=[result,...this.getResults()].slice(0,500);save(this._key(),list);return list},
   clearResults(){save(this._key(),[]);return []}
@@ -259,10 +305,48 @@ function add(list){
     if(c===' ')w=null;
   }
 }
+let lesson=null;
+const timed=()=>lesson===null&&set.mode==='time', hard=()=>lesson===null&&set.diff==='hard', isRu=()=>set.lang==='ru'&&(lesson!==null||set.src!=='code');
+const TITLES='ФЫВА / ASDF|ОЛДЖ / JKL;|Весь базовый ряд|Слова базового ряда|Верхний ряд: левая рука|Верхний ряд: правая рука|Слова: два ряда|Нижний ряд: левая рука|Нижний ряд: правая рука|Все три ряда|Частые сочетания|Короткие слова|Частые слова|Длинные слова|Заглавные буквы|Цифры|Знаки препинания|Длинные предложения|На скорость|Контрольный зачёт'.split('|');
+// строка с * означает упражнение из перечисленных клавиш
+const LESSONS={
+ru:['*фыва','*олдж','*фывапролджэ','вода лапа жар двор повар лодка дрова пожар правда ограда поджар выдра фара слово','*йцукефыва','*нгшщзхолдж','город ручей щука кукла запад шорох перо голуб цифра шар груша парк круг утро','*ячсмифыва','*тьбюолдж','мама мыла раму бабушка вяжет шарф а кот спит на тёплом окне весь вечер','ст но то на ен ов ни ра во ко ст но пр по ро ен на то ов ра ни','дом кот лес мир сон чай сад нос год час день ночь стол мост','время человек дело жизнь рука работа слово место лицо друг глаз вопрос сторона страна','государство возможность деятельность правительство отношение внимание состояние программа','Москва Киев Анна Борис Волга Днепр Мария Пётр Одесса Карпаты Ольга Иван','12 34 56 78 90 105 2026 7 48 1999 360 15 802 64','Да, нет. Кто там? Вот это да! Итак: раз, два; три (или четыре) - всё.','Хорошая привычка начинается с малого: каждый день по десять минут спокойной и точной печати дают заметный результат уже через месяц.','Не смотрите на клавиши. Пальцы сами найдут нужные буквы, если держать ровный ритм и не торопиться там, где легко ошибиться.','В 2026 году Анна решила освоить слепую печать: сначала точность, затем скорость. Через 20 уроков она набирала тексты легко, быстро и почти без ошибок!'],
+en:['*asdf','*jkl;','*asdfghjkl;','sad lad ask fall flask salad glass half dash flash shall gas hall add','*qwertasdf','*yuiopjkl','we quit your type pretty route water quiet tower power upper equal','*zxcvbasdf','*nm,.jkl','the quick brown fox jumps over the lazy dog while a calm man waves back','th he in er an re on at en nd th he in er an re on at en nd','cat dog sun map run big red box top cup hat pen key fly','time people year work life hand place friend eye question side country world case','government possibility development information experience understanding performance','London Kyiv Anna Boris Monday April Paris Maria Peter Tokyo James Olivia','12 34 56 78 90 105 2026 7 48 1999 360 15 802 64','Yes, no. Who is it? What a day! So: one, two; three (or four) - done.','A good habit starts small: ten minutes of calm and accurate typing every day will bring a clear result within a single month.','Do not look at the keys. Your fingers will find the right letters if you keep a steady rhythm and slow down where mistakes come easily.','In 2026 Anna chose to learn touch typing: accuracy first, then speed. After 20 lessons she typed long texts easily, quickly and almost without errors!']};
+const goal=i=>[i<10?92:i<17?94:95, i<4?10:i<10?12:i<14?18:i<17?15:i<19?22:25];
+function lessonText(i){
+  const t=LESSONS[set.lang][i];if(t[0]!=='*')return t;
+  const keys=t.slice(1);let x=i+7;const out=[];
+  for(let n=0;n<22;n++){let w='';for(let j=0;j<3+n%2;j++){x=(x*75+74)%65537;w+=keys[x%keys.length]}out.push(w)}
+  return out.join(' ');
+}
+function startLesson(i){
+  if(!AuthService.getCurrentUser())return openAuth();
+  lesson=i;
+  if(view()==='trainer')reset();else{location.hash='trainer';reset(false)}
+}
+function exitLesson(){if(lesson!==null){lesson=null;reset(false)}}
+function finishLesson(){
+  const r=calc(Math.max(elapsed(),1)),i=lesson,[acc,wpm]=goal(i),ok=r.acc>=acc&&r.wpm>=wpm;
+  if(ok)AuthService.saveLessonProgress(set.lang+i,r);
+  $('#test').hidden=true;$('#againRow').hidden=true;hintKey();
+  const res=$('#result');res.hidden=false;
+  res.innerHTML=`<h2>${ok?(i===19?'Курс пройден! 🏆':'Урок пройден'):'Пока не получилось'}</h2><p>${r.wpm} WPM (нужно ${wpm}), точность ${r.acc}% (нужно ${acc}%), ошибок: ${errs}.</p><div class="row">${ok&&i<19?`<button class="pri" data-lesson="${i+1}">Следующий урок</button>`:''}<button data-again>Повторить</button><button data-exit>К урокам</button></div>`;
+  play('end');
+}
+function drawLessons(){
+  const el=$('#lessons');
+  if(!AuthService.getCurrentUser()){el.innerHTML='<h2>Уроки слепой печати</h2><p style="margin-bottom:18px">20 уроков с сохранением прогресса доступны после входа.</p><button class="pri" data-login>Войти / Зарегистрироваться</button>';return}
+  const p=AuthService.getLessonProgress(),L=set.lang;
+  el.innerHTML=`<h2>Уроки слепой печати</h2><div class="row">Раскладка ${seg('lang',[['ru','RU'],['en','EN']])}<span>Пройдено ${TITLES.filter((_,i)=>p[L+i]).length} из 20</span></div><div class="map">${TITLES.map((title,i)=>{const d=p[L+i],open=!i||d||p[L+(i-1)],[acc,wpm]=goal(i);return `<button class="les ${d?'done':''}" data-lesson="${i}" ${open?'':'disabled'}><b>${i+1}. ${title}</b><small>${d?`✓ Пройден: ${d.wpm} WPM, ${d.acc}%`:open?`Доступен: от ${wpm} WPM и ${acc}%`:'🔒 Заблокирован'}</small></button>`}).join('')}</div>`;
+}
 function reset(focus=true){
   clearInterval(timer);text=typed=input.value='';chars=[];keys=errs=start=0;done=false;samples=[];clearTimeout(pending);miss={};$('#againRow').hidden=false;
   wordsEl.innerHTML='<i id="caret"></i>';
-  add(gen(set.mode==='time'?60:set.count));
+  const L=lesson!==null;
+  $('#modes').hidden=$('#bar').hidden=L;$('#lessonHead').hidden=!L;
+  if(L){const [acc,wpm]=goal(lesson);$('#lessonHead').innerHTML=`<button data-exit>К урокам</button><b>Урок ${lesson+1}. ${TITLES[lesson]}</b><span>Цель: точность от ${acc}%, скорость от ${wpm} WPM</span>`}
+  drawKb();
+  add(L?lessonText(lesson).split(' '):gen(timed()?60:set.count));
   $('#test').hidden=false;$('#result').hidden=true;
   stats(0);render();
   if(focus&&view()==='trainer')input.focus({preventScroll:true});
@@ -274,8 +358,8 @@ function calc(t){
   return {ok,wpm:Math.round(ok/5/m),cpm:Math.round(ok/m),raw:Math.round(typed.length/5/m),acc:keys?Math.floor((keys-errs)/keys*100):100};
 }
 function stats(t){
-  const r=calc(t), left=set.mode==='time'?Math.ceil(Math.max(0,set.time-t))+' с':(typed.match(/ /g)||[]).length+'/'+set.count;
-  $('#stats').innerHTML=[['WPM',r.wpm],['CPM',r.cpm],['Точность',r.acc+'%'],[set.mode==='time'?'Осталось':'Слова',left]].map(([n,v])=>`<div>${n}<b>${v}</b></div>`).join('');
+  const r=calc(t), left=timed()?Math.ceil(Math.max(0,set.time-t))+' с':(typed.match(/ /g)||[]).length+'/'+text.split(' ').length;
+  $('#stats').innerHTML=[['WPM',r.wpm],['CPM',r.cpm],['Точность',r.acc+'%'],[timed()?'Осталось':'Слова',left]].map(([n,v])=>`<div>${n}<b>${v}</b></div>`).join('');
 }
 function render(){
   const i=typed.length, el=chars[i]||chars.at(-1);
@@ -294,32 +378,33 @@ function block(){
 }
 function tick(){
   const t=elapsed();
-  if(set.mode==='time'&&t>=set.time)return finish();
+  if(timed()&&t>=set.time)return finish();
   if(Math.floor(t)>samples.length)sample(t);
   stats(t);
 }
 input.oninput=()=>{
   if(done)return;
-  if(set.mode==='time'&&elapsed()>=set.time)return finish();
+  if(timed()&&elapsed()>=set.time)return finish();
   const v=input.value.slice(0,text.length);let p=0,bad=false;
-  if(set.diff==='hard'&&!v.startsWith(typed))return block();
+  if(hard()&&!v.startsWith(typed))return block();
   while(p<v.length&&v[p]===typed[p])p++;
   if(!start&&v){start=performance.now();timer=setInterval(tick,100)}
   for(let i=p;i<v.length;i++){keys++;if(!same(v[i],text[i])){errs++;bad=true;miss[text[i]]=(miss[text[i]]||0)+1}}
   for(let i=p;i<Math.max(v.length,typed.length);i++)chars[i].className=i<v.length?(same(v[i],text[i])?'ok':'no'):'';
   typed=v;play(bad?'err':'key');
-  if(set.mode==='time'&&text.length-v.length<120)add(gen(30));
-  if(set.mode==='words'&&v.length>=text.length)return finish();
+  if(timed()&&text.length-v.length<120)add(gen(30));
+  if(!timed()&&v.length>=text.length)return finish();
   stats(elapsed());render();
 };
 const RANKS=[[0,'🌱','Новичок','Не спешите: сначала точность, скорость придёт.'],[25,'🙂','Уверенный пользователь','Хорошая база. Пробуйте не смотреть на клавиши.'],[40,'⚡','Быстрые пальцы','Темп уже бодрый. Держите ровный ритм.'],[60,'🚀','Профи','Отличная скорость. Шлифуйте точность.'],[80,'👑','Мастер клавиатуры','Выдающийся результат.']];
 function finish(){
   if(done)return;
   done=true;clearInterval(timer);
-  const t=set.mode==='time'?set.time:Math.max(elapsed(),1), r=calc(t);
+  if(lesson!==null)return finishLesson();
+  const t=timed()?set.time:Math.max(elapsed(),1), r=calc(t);
   sample(t);
-  const m=set.mode==='time'?set.time+' с':set.count+' слов', src={words:'Слова',quote:'Цитаты',code:'Код',avia:'Авиация'}[set.src], lang=set.src==='code'?'—':set.lang.toUpperCase();
-  const h=set.diff==='hard', diff=h?'Сложный':'Обычный';
+  const m=timed()?set.time+' с':set.count+' слов', src={words:'Слова',quote:'Цитаты',code:'Код',avia:'Авиация'}[set.src], lang=set.src==='code'?'—':set.lang.toUpperCase();
+  const h=hard(), diff=h?'Сложный':'Обычный';
   const prev=Math.max(0,...records.filter(x=>x.m===m&&x.src===src&&x.lang===lang&&!!x.h===h).map(x=>x.wpm));
   const valid=keys>=10;
   if(valid){records=AuthService.saveResult({d:Date.now(),m,src,lang,h,wpm:r.wpm,cpm:r.cpm,acc:r.acc})}
@@ -376,10 +461,10 @@ const ROWS=[
  [K('ControlLeft','Ctrl',1.25),K('MetaLeft','Win',1.25),K('AltLeft','Alt',1.25),K('Space',' ',6.25),K('AltRight','Alt'),K('Fn'),K('ControlRight','Ctrl'),K('ArrowLeft','←'),K('ArrowDown','↓'),K('ArrowRight','→')]];
 function drawKb(){
   $('#kb').hidden=!set.kb;
-  $('#kb').innerHTML=ROWS.map(r=>`<div class="kr">${r.map(([c,l,w,ru])=>`<div class="k" data-c="${c}" style="flex-grow:${w}">${set.lang==='ru'&&set.src!=='code'&&ru?ru:l}</div>`).join('')}</div>`).join('');
+  $('#kb').innerHTML=ROWS.map(r=>`<div class="kr">${r.map(([c,l,w,ru])=>`<div class="k" data-c="${c}" style="flex-grow:${w}">${isRu()&&ru?ru:l}</div>`).join('')}</div>`).join('');
 }
 function codeFor(ch){
-  const ru=set.lang==='ru'&&set.src!=='code';
+  const ru=isRu();
   if(ch===' ')return'Space';
   if(ru){const m={'.':'Slash',',':'Slash','?':'Digit7',':':'Digit6',';':'Digit4'}[ch];if(m)return m}
   const sh='!@#$%^&*()'.indexOf(ch);if(sh>=0)return'Digit'+(sh+1)%10;
@@ -417,21 +502,42 @@ function play(kind){
 
 /* ---------- интерфейс ---------- */
 const seg=(k,list)=>`<div class="seg ${k}">${list.map(([v,n])=>`<button data-k="${k}" data-v="${v}" aria-pressed="${String(set[k])===String(v)}">${n}</button>`).join('')}</div>`;
-function ui(){
-  document.documentElement.dataset.theme=set.theme;
-  $('#themes').innerHTML=seg('theme',[['slate','Графит'],['neon','Неон'],['paper','Бумага']]);
-  $('#modes').innerHTML=[['words','Случайные слова','Частые слова'],['quote','Цитаты','Пословицы и афоризмы'],['code','Код и символы','Скобки, операторы, команды'],['avia','Авиация / техника','Термины и фразы']].map(([v,n,d],i)=>`<button data-k="src" data-v="${v}" aria-pressed="${set.src===v}" title="Alt+${i+1}">${n}<small>${d}</small></button>`).join('');
-  $('#bar').innerHTML=(set.src==='code'?'':seg('lang',[['ru','RU'],['en','EN']]))+seg('diff',[['normal','Обычный'],['hard','Сложный (Hardcore)']])+seg('mode',[['time','По времени'],['words','По словам']])+(set.mode==='time'?seg('time',[15,30,60,120].map(n=>[n,n+' с'])):seg('count',[25,50,100].map(n=>[n,n])))+seg('sound',[['off','Выкл'],['tactile','Tactile'],['clicky','Clicky'],['silent','Silent']])+seg('kb',[[true,'Клавиатура'],[false,'Скрыть']]);
+const THEMES={still:['Стилвотер','#0e1a23','#172834','#253c4b','#dbe9f0','#72c2d4','#e98580'],y2k:['Y2K 2000-х','#0a1838','#17306a','#31549a','#f1f7ff','#8fe6ff','#ff7ccb'],cyber:['Киберпанк','#150920','#24103a','#3d1b5e','#fdf7d0','#fcee0a','#ff2e63'],matrix:['Терминал','#020a04','#08180c','#102d18','#b9ffc6','#3dff74','#ff6161'],matcha:['Матча','#edf1e2','#fbfcf4','#e0e9cc','#25321e','#4c752a','#b93a2c'],sunset:['Закат','#2a1231','#401d44','#5e2b54','#ffeede','#ff9060','#ff5474']};
+const VARS=['--bg','--panel','--key','--ink','--acc','--bad'];
+const mix=(a,b,p)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*p+parseInt(b.substr(i,2),16)*(1-p)).toString(16).padStart(2,'0')).join('');
+function applyTheme(){
+  const el=document.documentElement,own=set.custom.find(t=>'c:'+t.name===set.theme),c=own?.c||THEMES[set.theme]?.slice(1);
+  el.dataset.theme=c?'user':set.theme;el.dataset.look=set.theme;
+  [...VARS,'--mute','--edge','--acc2','color-scheme'].forEach(v=>el.style.removeProperty(v));
+  if(c){
+    const light=parseInt(c[0].substr(1,2),16)+parseInt(c[0].substr(3,2),16)+parseInt(c[0].substr(5,2),16)>384;
+    VARS.forEach((v,i)=>el.style.setProperty(v,c[i]));
+    el.style.setProperty('--mute',mix(c[3],c[0],.65));el.style.setProperty('--edge',mix(c[0],'#000000',light?.8:.55));
+    el.style.setProperty('--acc2',c[4]);el.style.setProperty('color-scheme',light?'light':'dark');
+  }
+  el.style.setProperty('--fs',set.font+'px');
 }
-document.addEventListener('mousedown',e=>{if(e.target.closest('#modes,#bar,#themes,#again,#kb,#box')){e.preventDefault();if(e.target.closest('#box'))input.focus({preventScroll:true})}});
+function drawPrefs(){
+  const dot=c=>`<i class="sw" style="background:${c}"></i>`;
+  const list=[['slate',dot('#ffb454')+'Графит'],['neon',dot('#2ee9ff')+'Неон'],['paper',dot('#3450d1')+'Бумага'],...Object.entries(THEMES).map(([k,t])=>[k,dot(t[5])+t[0]]),...set.custom.map(t=>['c:'+t.name,dot(t.c[4])+t.name])];
+  $('#prefsBody').innerHTML='<h3>Тема</h3>'+seg('theme',list)+'<h3>Звук свитчей</h3>'+seg('sound',[['off','Выкл'],['tactile','Tactile'],['clicky','Clicky'],['silent','Silent']])+'<h3>Клавиатура</h3>'+seg('kb',[[true,'Показывать'],[false,'Скрыть']])+'<h3>Размер шрифта текста</h3>'+seg('font',[[20,'Мелкий'],[24,'Обычный'],[30,'Крупный']]);
+  $('#tDel').disabled=!set.theme.startsWith('c:');
+}
+function ui(){
+  applyTheme();drawPrefs();
+  
+  $('#modes').innerHTML=[['words','Случайные слова','Частые слова'],['quote','Цитаты','Пословицы и афоризмы'],['code','Код и символы','Скобки, операторы, команды'],['avia','Авиация / техника','Термины и фразы']].map(([v,n,d],i)=>`<button data-k="src" data-v="${v}" aria-pressed="${set.src===v}" title="Alt+${i+1}">${n}<small>${d}</small></button>`).join('');
+  $('#bar').innerHTML=(set.src==='code'?'':seg('lang',[['ru','RU'],['en','EN']]))+seg('diff',[['normal','Обычный'],['hard','Сложный (Hardcore)']])+seg('mode',[['time','По времени'],['words','По словам']])+(set.mode==='time'?seg('time',[15,30,60,120].map(n=>[n,n+' с'])):seg('count',[25,50,100].map(n=>[n,n])));
+}
+document.addEventListener('mousedown',e=>{if(e.target.closest('#lessonHead,#modes,#bar,#themes,#again,#kb,#box')){e.preventDefault();if(e.target.closest('#box'))input.focus({preventScroll:true})}});
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-k]');if(!b)return;
   const {k,v}=b.dataset;
-  set[k]=k==='time'||k==='count'?+v:k==='kb'?v==='true':v;
+  set[k]=k==='time'||k==='count'||k==='font'?+v:k==='kb'?v==='true':v;
   save('kf.set',set);ui();
-  if(['lang','src','mode','time','count','diff'].includes(k)){drawKb();reset()}
+  if(['lang','src','mode','time','count','diff'].includes(k)){drawKb();reset(view()==='trainer');if(view()==='lessons')drawLessons()}
   else{
-    if(k==='kb'){drawKb();if(!done&&view()==='trainer')render()}
+    if(k==='kb'||k==='font'){drawKb();if(!done&&view()==='trainer')render()}
     if(k==='sound')play('key');
     if(done)chart();else if(view()==='trainer')input.focus({preventScroll:true});
   }
@@ -440,12 +546,12 @@ input.onfocus=()=>box.classList.remove('blur');
 input.onblur=()=>{box.classList.add('blur');document.querySelectorAll('.k.on').forEach(k=>k.classList.remove('on'))};
 input.onpaste=input.ondrop=e=>e.preventDefault();
 addEventListener('keydown',e=>{
-  if(dlg.open||view()!=='trainer')return;
+  if($('dialog[open]')||view()!=='trainer')return;
   $(`.k[data-c="${e.code}"]`)?.classList.add('on');
-  if(e.altKey&&/^Digit[1-4]$/.test(e.code)){e.preventDefault();return $('#modes').children[e.code[5]-1].click()}
+  if(lesson===null&&e.altKey&&/^Digit[1-4]$/.test(e.code)){e.preventDefault();return $('#modes').children[e.code[5]-1].click()}
   if(e.key==='Escape'||(e.key==='Tab'&&!e.shiftKey)){e.preventDefault();return reset()}
   if(done)return;
-  if(set.diff==='hard'&&e.key==='Backspace'&&document.activeElement===input){e.preventDefault();return block()}
+  if(hard()&&e.key==='Backspace'&&document.activeElement===input){e.preventDefault();return block()}
   if(document.activeElement!==input&&e.key.length===1&&e.key!==' '&&!e.ctrlKey&&!e.metaKey&&!e.altKey)input.focus({preventScroll:true});
   if(document.activeElement===input&&/^(Arrow|Home|End|Page)/.test(e.key))e.preventDefault();
 });
@@ -479,14 +585,16 @@ function art(){
   ROWS.forEach((r,y)=>{let x=4;const unit=628/r.reduce((a,k)=>a+k[2],0);r.forEach(([c,,w])=>{const f=/Esc|Enter|Space|Key[WASD]$/.test(c)?'var(--acc)':'var(--key)',kw=w*unit-5;s+=`<rect x="${x}" y="${y*37+3}" width="${kw}" height="33" rx="6" fill="${f}"/><rect x="${x+4}" y="${y*37+5}" width="${kw-8}" height="24" rx="4" fill="#fff" opacity=".09"/>`;x+=w*unit})});
   $('#art').innerHTML=s+'</g><g transform="translate(420 8)" stroke="var(--edge)" stroke-width="3" stroke-linejoin="round"><path d="M10 100L90 70L170 100L90 135Z" fill="var(--key)"/><path d="M10 100V130L90 168L170 130V100L90 135Z" fill="var(--panel)"/><path d="M72 45h22v22h24v14H94v24H72V81H48V67h24Z" fill="var(--acc)"/></g>';
 }
-const view=()=>['trainer','records','about','account'].includes(location.hash.slice(1))?location.hash.slice(1):'home';
+const view=()=>['trainer','records','about','account','lessons'].includes(location.hash.slice(1))?location.hash.slice(1):'home';
 function route(){
   const v=view();
   document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!==v);
   document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(v==='trainer'){if(done)chart();else{render();input.focus({preventScroll:true})}}
   else if(start&&!done)reset(false);
+  if(v!=='trainer')exitLesson();
   if(v==='records')drawRecords();
+  if(v==='lessons')drawLessons();
   if(v==='account')drawAccount();
   scrollTo(0,0);
 }
@@ -505,7 +613,7 @@ function openAuth(){
   if(start&&!done)reset(false);
   dlg.querySelectorAll('input').forEach(i=>i.value='');authMode(false);dlg.showModal();$('#email').focus();
 }
-function syncUser(){records=AuthService.getResults();drawProfile();if(view()==='records')drawRecords();if(view()==='account')drawAccount()}
+function syncUser(){records=AuthService.getResults();if(!AuthService.getCurrentUser())exitLesson();if(view()==='lessons')drawLessons();drawProfile();if(view()==='records')drawRecords();if(view()==='account')drawAccount()}
 async function submitAuth(){
   if($('#go').disabled)return;
   const nick=$('#nick').value.trim(),email=$('#email').value.trim(),password=$('#pass').value;
@@ -541,9 +649,34 @@ $('#profile').onclick=()=>AuthService.getCurrentUser()?location.hash='account':o
 $('#tabIn').onclick=()=>authMode(false);$('#tabUp').onclick=()=>authMode(true);
 $('#go').onclick=submitAuth;$('#close').onclick=()=>dlg.close();
 dlg.onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();submitAuth()}};
-dlg.onmousedown=e=>downOutside=e.target===dlg;
-dlg.onclick=e=>{if(downOutside&&e.target===dlg)dlg.close()};
-dlg.onclose=()=>{if(view()==='trainer'&&!done){render();input.focus({preventScroll:true})}};
+const prefs=$('#prefs');
+const backToInput=()=>{if(view()==='trainer'&&!done){render();input.focus({preventScroll:true})}};
+for(const d of [dlg,prefs]){
+  d.onmousedown=e=>downOutside=e.target===d;
+  d.onclick=e=>{if(downOutside&&e.target===d)d.close()};
+  d.onclose=backToInput;
+}
+$('#prefsBtn').onclick=()=>{if(start&&!done)reset(false);drawPrefs();$('#tErr').textContent='';prefs.showModal()};
+$('#prefsClose').onclick=()=>prefs.close();
+function keepTheme(){
+  try{localStorage.setItem('kf.set',JSON.stringify(set));$('#tErr').textContent=''}catch{$('#tErr').textContent='Браузер не даёт сохранить тему.'}
+  ui();if(done)chart();
+}
+$('#tSave').onclick=()=>{
+  const name=$('#tName').value.replace(/[<>"&]/g,'').trim();
+  if(!name){$('#tErr').textContent='Введите название темы.';return}
+  set.custom=[...set.custom.filter(t=>t.name!==name),{name,c:[...prefs.querySelectorAll('[type=color]')].map(i=>i.value)}];
+  set.theme='c:'+name;keepTheme();
+};
+$('#tDel').onclick=()=>{set.custom=set.custom.filter(t=>'c:'+t.name!==set.theme);set.theme='slate';keepTheme()};
+document.addEventListener('click',e=>{
+  const q=sel=>e.target.closest(sel),l=q('[data-lesson]');
+  if(l)startLesson(+l.dataset.lesson);
+  else if(q('[data-exit]'))location.hash='lessons';
+  else if(q('[data-again]'))reset();
+  else if(q('[data-login]'))openAuth();
+  else if(q('a[href="#trainer"]')&&lesson!==null){lesson=null;reset()}
+});
 drawProfile();ui();drawKb();art();reset(false);route();
 document.fonts?.ready.then(()=>{if(view()==='trainer'&&!done)render()});
 </script>
