@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Клавиш — тренажёр скорости печати</title>
+<meta name="description" content="Клавиш — бесплатный тренажёр скорости печати онлайн: WPM, CPM, точность, обычный и сложный режимы, авиа-словарь и график скорости.">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Клавиш — тренажёр скорости печати">
+<meta property="og:description" content="Проверь скорость набора текста, точность и свой уровень печати онлайн.">
+<!-- Сюда при необходимости вставьте тег подтверждения из Google Search Console -->
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=JetBrains+Mono:wght@400;700&family=Golos+Text:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#10132a;--panel:#1a1f40;--key:#282f5c;--edge:#080a18;--ink:#eef0ff;--mute:#969ec8;--acc:#ffb454;--acc2:#7c8cff;--bad:#ff6b81;--line:color-mix(in srgb,var(--ink) 11%,transparent);--glow:0 0 22px color-mix(in srgb,var(--acc2) 60%,transparent);--mono:'JetBrains Mono',Consolas,monospace;--head:Unbounded,system-ui,sans-serif;color-scheme:dark}
@@ -197,7 +203,6 @@ const AuthService={
     if(window.crypto?.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
     let h=2166136261;for(const c of str)h=Math.imul(h^c.charCodeAt(0),16777619);return 'f'+(h>>>0);
   },
-  // БЭКЕНД: supabase.auth.signUp / createUserWithEmailAndPassword / POST /auth/register
   async register({nick,email,password}){
     email=email.toLowerCase();const users=this._users();
     if(users.some(u=>u.email===email))throw Error('Этот email уже зарегистрирован.');
@@ -206,19 +211,14 @@ const AuthService={
     users.push({id,nick,email,pass:await this._hash(id+password),created:Date.now(),color:'#ffb454',icon:'⌨'});
     this._write('kf.users',users);this._write('kf.session',id);return this.getCurrentUser();
   },
-  // БЭКЕНД: signInWithPassword / POST /auth/login
   async login(email,password){
     const u=this._users().find(u=>u.email===email.toLowerCase());
     if(!u||u.pass!==await this._hash(u.id+password))throw Error('Неверный email или пароль.');
     this._write('kf.session',u.id);return this.getCurrentUser();
   },
-  // БЭКЕНД: signOut()
   logout(){try{localStorage.removeItem('kf.session')}catch{}},
-  // БЭКЕНД: верните пользователя из закэшированной сессии
   getCurrentUser(){const id=load('kf.session',null),u=this._users().find(u=>u.id===id);if(!u)return null;const {pass,...safe}=u;return safe},
-  // БЭКЕНД: update profiles
   updateProfile(patch){const id=this.getCurrentUser()?.id;save('kf.users',this._users().map(u=>u.id===id?{...u,...patch}:u))},
-  // БЭКЕНД: select / insert / delete в таблице results по user_id
   getResults(){return load(this._key(),[])},
   saveResult(result){const list=[result,...this.getResults()].slice(0,500);save(this._key(),list);return list},
   clearResults(){save(this._key(),[]);return []}
@@ -242,11 +242,11 @@ en:'fuselage aileron flap slat spar rib stabilizer rudder glideslope altitude pi
 const input=$('#in'), box=$('#box'), wordsEl=$('#words');
 let text,typed,chars,keys,errs,start,timer,done,samples,pending,miss,last;
 function gen(n){
-  const out=[];let last;
+  const out=[];let prevPhrase;
   while(out.length<n){
     const pool=set.src==='words'?WORDS[set.lang]:set.src==='code'?CODE:set.src==='avia'&&Math.random()<.4?TERMS[set.lang]:PHRASES[set.src][set.lang];
-    let v;do v=pick(pool);while(v===last);
-    out.push(...(last=v).split(' '));
+    let v;do v=pick(pool);while(v===prevPhrase);
+    out.push(...(prevPhrase=v).split(' '));
   }
   return out.slice(0,n);
 }
